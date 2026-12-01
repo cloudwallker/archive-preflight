@@ -22,6 +22,13 @@ class CliTests(unittest.TestCase):
         return subprocess.run([sys.executable, '-X', 'utf8', '-m', 'archive_preflight', *map(str, args)],
                               capture_output=True, encoding='utf-8', timeout=30)
 
+    def test_summary_omits_entry_names_but_preserves_findings(self):
+        result = self.cli('inspect', self.source, '--target', 'windows', '--locale', 'en', '--summary')
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn('entries=3', result.stdout)
+        self.assertNotIn('Report.txt', result.stdout)
+        self.assertEqual(len(result.stdout.splitlines()), 1)
+
     def test_json_only_stdout_and_real_inspect_validate(self):
         before = hashlib.sha256(self.source.read_bytes()).hexdigest()
         mapping, output = self.root/'draft.json', self.root/'validated.json'

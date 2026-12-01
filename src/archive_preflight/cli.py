@@ -34,7 +34,9 @@ def _parser():
     inspect.add_argument('zip', type=Path)
     inspect.add_argument('--target', required=True)
     inspect.add_argument('--target-root')
-    inspect.add_argument('--json', action='store_true')
+    display = inspect.add_mutually_exclusive_group()
+    display.add_argument('--json', action='store_true')
+    display.add_argument('--summary', action='store_true', help='仅打印概览，省略逐条文件名')
     inspect.add_argument('--report-json', type=Path)
     inspect.add_argument('--plan', type=Path)
     inspect.add_argument('--html',type=Path)
@@ -113,8 +115,9 @@ def _inspect(args):
             print(f'ZIP name preflight: {report.state}; entries={len(report.entries)}; content not verified')
         else:
             print(f'ZIP 名称预检: {report.state}；条目={len(report.entries)}；正文尚未验证')
-        for entry in report.entries:
-            print(entry.entry_id+' '+_visible(entry.default_display_name or '')+' ['+entry.name_state+']')
+        if not args.summary:
+            for entry in report.entries:
+                print(entry.entry_id+' '+_visible(entry.default_display_name or '')+' ['+entry.name_state+']')
     _emit_diagnostics(report.diagnostics)
     return _scan_exit(report)
 
