@@ -17,6 +17,11 @@ _PROFILES = {
 }
 
 
+def available_profiles() -> tuple[TargetProfile, ...]:
+    """List versioned target policies in stable order."""
+    return tuple(_PROFILES[key] for key in sorted(_PROFILES))
+
+
 def load_profile(profile_id: str) -> TargetProfile:
     try:
         return _PROFILES[profile_id]

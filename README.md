@@ -38,6 +38,8 @@ Open `.archive-preflight-local/report.html` and save the exported draft as `.arc
 
 Reports and output directories must be new. Extraction reports are written outside the output tree. `--json` writes strict JSON to stdout and diagnostics to stderr. Exit codes: 0 complete/verified, 1 findings, 2 invalid input, 3 incomplete/unsupported/limits/stale, 4 extraction failure. A verified extraction lists any skipped entries.
 
+Run `archive-preflight profiles` to list each target policy’s version, filename comparison rules, length units and limits as JSON before choosing `inspect --target`.
+
 ## Policies and host coverage
 
 | Policy | Meaning |

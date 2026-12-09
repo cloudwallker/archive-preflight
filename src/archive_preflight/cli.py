@@ -7,7 +7,7 @@ import sys
 
 from .mapping import MappingValidationError
 from .model import ScanLimits, TargetOptions, ExtractLimits, dumps, loads_validated_plan, loads_mapping, to_json_value
-from .profiles import load_profile, measure
+from .profiles import available_profiles, load_profile, measure
 from .worker import run_worker, WorkerFailure
 from .extract import extract_verified
 
@@ -30,6 +30,7 @@ def _parser():
     parser = _Parser(prog='archive-preflight')
     parser.add_argument('--version', action='version', version='archive-preflight 0.1.0')
     commands = parser.add_subparsers(dest='command', required=True)
+    commands.add_parser('profiles', help='列出目标平台、长度单位和文件名规则')
     inspect = commands.add_parser('inspect', help='只读 ZIP 名称预检')
     inspect.add_argument('zip', type=Path)
     inspect.add_argument('--target', required=True)
@@ -191,6 +192,9 @@ def main(argv=None):
             stream.reconfigure(encoding='utf-8', errors='strict')
     args = _parser().parse_args(argv)
     try:
+        if args.command == 'profiles':
+            print(json.dumps([to_json_value(profile) for profile in available_profiles()], indent=2))
+            return 0
         return {'inspect':_inspect,'validate-plan':_validate,'extract':_extract,'demo':_demo}[args.command](args)
     except WorkerFailure as error:
         _emit_diagnostics(error.diagnostics)

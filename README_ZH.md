@@ -38,6 +38,8 @@ archive-preflight extract sample.zip --plan .archive-preflight-local/validated.j
 
 `extract --seconds 0.5` 可降低整个提取请求的墙钟预算；默认 60 秒，只接受有限、严格大于 0 且不超过 60 的数值。报告和输出目录必须是新路径，结果 JSON 放在提取树外。`--json` 的 stdout 只有严格 JSON，诊断走 stderr。退出码：0 完整无风险或 verified，1 发现风险，2 输入无效，3 不完整／不支持／限额／变化，4 提取失败；verified 摘要仍列跳过数。
 
+用 `archive-preflight profiles` 列出各命名策略的版本、文件名比较规则、长度计量单位及上限，再为 `inspect --target` 选择目标策略。
+
 ## 配置与宿主范围
 
 | 配置 | 比较含义 |

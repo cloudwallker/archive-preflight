@@ -22,6 +22,14 @@ class CliTests(unittest.TestCase):
         return subprocess.run([sys.executable, '-X', 'utf8', '-m', 'archive_preflight', *map(str, args)],
                               capture_output=True, encoding='utf-8', timeout=30)
 
+    def test_profiles_exposes_versioned_limits_without_an_archive(self):
+        result = self.cli('profiles')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        profiles = {p['profileId']: p for p in json.loads(result.stdout)}
+        self.assertEqual(len(profiles), 4)
+        self.assertEqual(profiles['windows-win32-conservative-v1']['units'], 'utf16')
+        self.assertEqual(profiles['linux-posix-bytes-v1']['pathLimit'], 4095)
+
     def test_json_only_stdout_and_real_inspect_validate(self):
         before = hashlib.sha256(self.source.read_bytes()).hexdigest()
         mapping, output = self.root/'draft.json', self.root/'validated.json'
