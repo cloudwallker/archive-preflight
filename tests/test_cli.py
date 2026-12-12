@@ -22,10 +22,18 @@ class CliTests(unittest.TestCase):
         return subprocess.run([sys.executable, '-X', 'utf8', '-m', 'archive_preflight', *map(str, args)],
                               capture_output=True, encoding='utf-8', timeout=30)
 
+    def test_profiles_exposes_versioned_limits_without_an_archive(self):
+        result = self.cli('profiles')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        profiles = {p['profileId']: p for p in json.loads(result.stdout)}
+        self.assertEqual(len(profiles), 4)
+        self.assertEqual(profiles['windows-win32-conservative-v1']['units'], 'utf16')
+        self.assertEqual(profiles['linux-posix-bytes-v1']['pathLimit'], 4095)
+
     def test_summary_omits_entry_names_but_preserves_findings(self):
         result = self.cli('inspect', self.source, '--target', 'windows', '--locale', 'en', '--summary')
         self.assertEqual(result.returncode, 1, result.stderr)
-        self.assertIn('entries=3', result.stdout)
+        self.assertEqual(json.loads(result.stdout)['entries'], 3)
         self.assertNotIn('Report.txt', result.stdout)
         self.assertEqual(len(result.stdout.splitlines()), 1)
 
@@ -47,6 +55,29 @@ class CliTests(unittest.TestCase):
         self.assertEqual(plan['resolvedPaths']['e000002'], 'report_e000002_2.txt')
         self.assertRegex(plan['planId'], r'^[0-9a-f]{64}$')
         self.assertEqual(hashlib.sha256(self.source.read_bytes()).hexdigest(), before)
+
+    def test_issue_index_shows_entry_ids_without_names(self):
+        base = ('inspect', self.source, '--target', 'windows')
+        result = self.cli(*base, '--issues')
+        self.assertEqual(result.returncode, 1, result.stderr)
+        data = json.loads(result.stdout)
+        self.assertFalse(data['contentVerified'])
+        self.assertNotIn('report.txt', result.stdout.lower())
+        self.assertTrue(any('e000002' in row['entryIds'] for row in data['issues']))
+        self.assertTrue(all(set(row) == {'code', 'severity', 'entryIds'} for row in data['issues']))
+        self.assertEqual(self.cli(*base, '--summary', '--issues').returncode, 2)
+
+    def test_private_summary_omits_entry_names_and_keeps_scan_status(self):
+        result = self.cli('inspect', self.source, '--target', 'windows', '--summary')
+        self.assertEqual(result.returncode, 1, result.stderr)
+        data = json.loads(result.stdout)
+        self.assertEqual(data['entries'], 3)
+        self.assertEqual(sum(data['nameStates'].values()), 3)
+        self.assertFalse(data['contentVerified'])
+        self.assertNotIn('Report.txt', result.stdout)
+        self.assertNotIn('e000002', result.stdout)
+        self.assertEqual(self.cli('inspect', self.source, '--target', 'windows',
+                                  '--json', '--summary').returncode, 2)
 
     def test_existing_outputs_and_input_equal_output_rejected(self):
         report = self.root/'report.json'

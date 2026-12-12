@@ -38,6 +38,8 @@ Open `.archive-preflight-local/report.html` and save the exported draft as `.arc
 
 Reports and output directories must be new. Extraction reports are written outside the output tree. `--json` writes strict JSON to stdout and diagnostics to stderr. Exit codes: 0 complete/verified, 1 findings, 2 invalid input, 3 incomplete/unsupported/limits/stale, 4 extraction failure. A verified extraction lists any skipped entries.
 
+Run `archive-preflight profiles` to list each target policy’s version, filename comparison rules, length units and limits as JSON before choosing `inspect --target`.
+
 ## Policies and host coverage
 
 | Policy | Meaning |
@@ -84,4 +86,6 @@ Original code: MIT, copyright cloudwallker. The executable also includes third-p
 
 Adoption interviews and cross-platform extractor comparisons are research work; actual local observations are separated from untested platforms in the support matrix.
 
-For shared terminal logs, add `--summary` to `inspect` to print just the scan status and entry count. Diagnostics, export files and exit codes are preserved.
+`archive-preflight inspect sample.zip --target windows --summary` prints a single line of JSON with scan status, entry count and counts by name state and diagnostic code without listing entry names on stdout. The scan exit code is unchanged. Use `--report-json` separately for full local details.
+
+Add `--issues` to `inspect` for a JSON index of diagnostic codes, severity and affected entry IDs. This view omits archive names and evidence text. The scan status is unchanged.

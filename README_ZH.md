@@ -38,6 +38,8 @@ archive-preflight extract sample.zip --plan .archive-preflight-local/validated.j
 
 `extract --seconds 0.5` 可降低整个提取请求的墙钟预算；默认 60 秒，只接受有限、严格大于 0 且不超过 60 的数值。报告和输出目录必须是新路径，结果 JSON 放在提取树外。`--json` 的 stdout 只有严格 JSON，诊断走 stderr。退出码：0 完整无风险或 verified，1 发现风险，2 输入无效，3 不完整／不支持／限额／变化，4 提取失败；verified 摘要仍列跳过数。
 
+用 `archive-preflight profiles` 列出各命名策略的版本、文件名比较规则、长度计量单位及上限，再为 `inspect --target` 选择目标策略。
+
 ## 配置与宿主范围
 
 | 配置 | 比较含义 |
@@ -76,4 +78,6 @@ Windows x64 使用 PyInstaller 6.22.3 及带 hash 的精确开发锁，独立 ex
 
 原创代码采用 MIT，版权署名 cloudwallker；exe 中第三方组件遵循各自许可，见[第三方许可](THIRD_PARTY_NOTICES.md)。[更新记录](CHANGELOG.md) · [贡献说明](CONTRIBUTING.md)。采用访谈与跨平台解压器对照属于研究工作，支持矩阵区分实际观察和未验证平台。
 
-在共享终端日志中，给 `inspect` 添加 `--summary` 即可只显示扫描状态和条目数。诊断、导出文件和退出码保持原有行为。
+`archive-preflight inspect sample.zip --target windows --summary` 以单行 JSON 输出扫描状态、条目总数以及按名称状态和诊断代码分组的计数，标准输出不列出 ZIP 内的文件名。退出码保持不变，可用 `--report-json` 单独保存完整报告。
+
+`inspect --issues` 输出诊断代码、严重程度和关联条目 ID，便于用编号定位冲突。该视图省略文件名及证据正文，保留预检退出码。

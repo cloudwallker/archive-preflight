@@ -1,5 +1,6 @@
 """Read-only inspect and naming validation commands with exclusive JSON exports."""
 import argparse
+from collections import Counter
 import json
 import math
 from pathlib import Path
@@ -7,7 +8,7 @@ import sys
 
 from .mapping import MappingValidationError
 from .model import ScanLimits, TargetOptions, ExtractLimits, dumps, loads_validated_plan, loads_mapping, to_json_value
-from .profiles import load_profile, measure
+from .profiles import available_profiles, load_profile, measure
 from .worker import run_worker, WorkerFailure
 from .extract import extract_verified
 
@@ -30,13 +31,15 @@ def _parser():
     parser = _Parser(prog='archive-preflight')
     parser.add_argument('--version', action='version', version='archive-preflight 0.1.0')
     commands = parser.add_subparsers(dest='command', required=True)
+    commands.add_parser('profiles', help='列出目标平台、长度单位和文件名规则')
     inspect = commands.add_parser('inspect', help='只读 ZIP 名称预检')
     inspect.add_argument('zip', type=Path)
     inspect.add_argument('--target', required=True)
     inspect.add_argument('--target-root')
     display = inspect.add_mutually_exclusive_group()
     display.add_argument('--json', action='store_true')
-    display.add_argument('--summary', action='store_true', help='仅打印概览，省略逐条文件名')
+    display.add_argument('--issues', action='store_true', help='列出诊断级别、代码和关联条目 ID，隐藏名称')
+    display.add_argument('--summary', action='store_true', help='输出不含文件名的 JSON 状态统计')
     inspect.add_argument('--report-json', type=Path)
     inspect.add_argument('--plan', type=Path)
     inspect.add_argument('--html',type=Path)
@@ -108,16 +111,30 @@ def _inspect(args):
         _write_new(args.report_json, report_text)
     if args.plan is not None:
         _write_new(args.plan, draft_text)
-    if args.json:
+    if args.issues:
+        print(json.dumps({
+            'state': report.state,
+            'issues': [{'severity': item.severity, 'code': item.code, 'entryIds': list(item.entry_ids)}
+                       for item in report.diagnostics],
+            'contentVerified': False,
+        }, sort_keys=True))
+    elif args.summary:
+        print(json.dumps({
+            'state': report.state,
+            'entries': len(report.entries),
+            'nameStates': Counter(entry.name_state for entry in report.entries),
+            'diagnostics': Counter(item.code for item in report.diagnostics),
+            'contentVerified': False,
+        }, sort_keys=True))
+    elif args.json:
         print(report_text)
     else:
         if args.locale == 'en':
             print(f'ZIP name preflight: {report.state}; entries={len(report.entries)}; content not verified')
         else:
             print(f'ZIP 名称预检: {report.state}；条目={len(report.entries)}；正文尚未验证')
-        if not args.summary:
-            for entry in report.entries:
-                print(entry.entry_id+' '+_visible(entry.default_display_name or '')+' ['+entry.name_state+']')
+        for entry in report.entries:
+            print(entry.entry_id+' '+_visible(entry.default_display_name or '')+' ['+entry.name_state+']')
     _emit_diagnostics(report.diagnostics)
     return _scan_exit(report)
 
@@ -194,6 +211,9 @@ def main(argv=None):
             stream.reconfigure(encoding='utf-8', errors='strict')
     args = _parser().parse_args(argv)
     try:
+        if args.command == 'profiles':
+            print(json.dumps([to_json_value(profile) for profile in available_profiles()], indent=2))
+            return 0
         return {'inspect':_inspect,'validate-plan':_validate,'extract':_extract,'demo':_demo}[args.command](args)
     except WorkerFailure as error:
         _emit_diagnostics(error.diagnostics)
