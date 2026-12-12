@@ -22,6 +22,22 @@ class CliTests(unittest.TestCase):
         return subprocess.run([sys.executable, '-X', 'utf8', '-m', 'archive_preflight', *map(str, args)],
                               capture_output=True, encoding='utf-8', timeout=30)
 
+    def test_summary_counts_without_filenames(self):
+        output = self.root/'full.json'
+        args = ('inspect', self.source, '--target', 'windows')
+        result = self.cli(*args, '--collisions', '--report-json', output)
+        self.assertEqual(result.returncode, 1, result.stderr)
+        summary = json.loads(result.stdout)
+        full = json.loads(output.read_text('utf-8'))
+        self.assertGreater(len(summary['groups']), 0)
+        self.assertEqual(summary['groups'], [
+            {key: group[key] for key in ('ruleId', 'entryIds', 'certainty')}
+            for group in full['collisionGroups']
+        ])
+        self.assertNotIn('report.txt', result.stdout.lower())
+        self.assertFalse(summary['contentVerified'])
+        self.assertEqual(self.cli(*args, '--collisions', '--json').returncode, 2)
+
     def test_profiles_exposes_versioned_limits_without_an_archive(self):
         result = self.cli('profiles')
         self.assertEqual(result.returncode, 0, result.stderr)

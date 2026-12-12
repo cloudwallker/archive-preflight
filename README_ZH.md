@@ -81,3 +81,7 @@ Windows x64 使用 PyInstaller 6.22.3 及带 hash 的精确开发锁，独立 ex
 `archive-preflight inspect sample.zip --target windows --summary` 以单行 JSON 输出扫描状态、条目总数以及按名称状态和诊断代码分组的计数，标准输出不列出 ZIP 内的文件名。退出码保持不变，可用 `--report-json` 单独保存完整报告。
 
 `inspect --issues` 输出诊断代码、严重程度和关联条目 ID，便于用编号定位冲突。该视图省略文件名及证据正文，保留预检退出码。
+
+## 不打印路径的名称预检
+
+运行 `archive-preflight inspect sample.zip --target windows --collisions`，即可查看冲突组的规则 ID、涉及条目 ID 和可信度，无需打印文件名。空列表仅表示未发现冲突组。退出码仍反映完整预检结果。可同时指定 `--report-json full.json` 在本地保存明细。标准输出模式只能指定一个。名称预检不验证文件内容。

@@ -38,6 +38,7 @@ def _parser():
     inspect.add_argument('--target-root')
     display = inspect.add_mutually_exclusive_group()
     display.add_argument('--json', action='store_true')
+    display.add_argument('--collisions', action='store_true', help='仅输出冲突规则和相关条目 ID')
     display.add_argument('--issues', action='store_true', help='列出诊断级别、代码和关联条目 ID，隐藏名称')
     display.add_argument('--summary', action='store_true', help='输出不含文件名的 JSON 状态统计')
     inspect.add_argument('--report-json', type=Path)
@@ -111,7 +112,13 @@ def _inspect(args):
         _write_new(args.report_json, report_text)
     if args.plan is not None:
         _write_new(args.plan, draft_text)
-    if args.issues:
+    if args.collisions:
+        print(json.dumps({
+            'state': report.state, 'complete': report.complete, 'contentVerified': False,
+            'groups': [{'ruleId': group.rule_id, 'entryIds': list(group.entry_ids),
+                        'certainty': group.certainty} for group in report.collision_groups],
+        }, sort_keys=True))
+    elif args.issues:
         print(json.dumps({
             'state': report.state,
             'issues': [{'severity': item.severity, 'code': item.code, 'entryIds': list(item.entry_ids)}

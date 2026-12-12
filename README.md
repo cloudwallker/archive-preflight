@@ -89,3 +89,7 @@ Adoption interviews and cross-platform extractor comparisons are research work; 
 `archive-preflight inspect sample.zip --target windows --summary` prints a single line of JSON with scan status, entry count and counts by name state and diagnostic code without listing entry names on stdout. The scan exit code is unchanged. Use `--report-json` separately for full local details.
 
 Add `--issues` to `inspect` for a JSON index of diagnostic codes, severity and affected entry IDs. This view omits archive names and evidence text. The scan status is unchanged.
+
+## Inspect names without printing paths
+
+Run `archive-preflight inspect sample.zip --target windows --collisions` to get the collision groups with rule IDs, affected entry IDs and certainty, without disclosing names. Other diagnostics may still affect the exit status even when the list is empty. Exit codes still reflect the full scan. Use `--report-json full.json` alongside it to keep the detailed report locally. Choose one stdout mode. This checks names only.
