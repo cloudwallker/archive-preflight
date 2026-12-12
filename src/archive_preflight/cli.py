@@ -1,5 +1,6 @@
 """Read-only inspect and naming validation commands with exclusive JSON exports."""
 import argparse
+from collections import Counter
 import json
 import math
 from pathlib import Path
@@ -35,7 +36,9 @@ def _parser():
     inspect.add_argument('zip', type=Path)
     inspect.add_argument('--target', required=True)
     inspect.add_argument('--target-root')
-    inspect.add_argument('--json', action='store_true')
+    display = inspect.add_mutually_exclusive_group()
+    display.add_argument('--json', action='store_true')
+    display.add_argument('--summary', action='store_true', help='输出不含文件名的 JSON 状态统计')
     inspect.add_argument('--report-json', type=Path)
     inspect.add_argument('--plan', type=Path)
     inspect.add_argument('--html',type=Path)
@@ -107,7 +110,15 @@ def _inspect(args):
         _write_new(args.report_json, report_text)
     if args.plan is not None:
         _write_new(args.plan, draft_text)
-    if args.json:
+    if args.summary:
+        print(json.dumps({
+            'state': report.state,
+            'entries': len(report.entries),
+            'nameStates': Counter(entry.name_state for entry in report.entries),
+            'diagnostics': Counter(item.code for item in report.diagnostics),
+            'contentVerified': False,
+        }, sort_keys=True))
+    elif args.json:
         print(report_text)
     else:
         if args.locale == 'en':

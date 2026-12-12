@@ -77,3 +77,5 @@ python scripts/build_windows.py
 Windows x64 使用 PyInstaller 6.22.3 及带 hash 的精确开发锁，独立 exe 内含 Python 和离线资源。源码 wheel 运行依赖为零；Git 忽略 `build/`、`dist/`、`demo-output/` 和私有工作流目录 `.archive-preflight-local/`，并保护 `.env`／`.env.*`，仅允许共享模板 `.env.example` 例外。保存在其他位置的报告仍需在暂存前审阅。浏览器验证用 Playwright 1.58.2：`npm ci`、`npx playwright install firefox`，再运行 `node tests/report.browser.cjs REPORT_HTML EVIDENCE_DIRECTORY INJECTION_HTML`。CI 配方必须实际运行后才计为宿主证据。
 
 原创代码采用 MIT，版权署名 cloudwallker；exe 中第三方组件遵循各自许可，见[第三方许可](THIRD_PARTY_NOTICES.md)。[更新记录](CHANGELOG.md) · [贡献说明](CONTRIBUTING.md)。采用访谈与跨平台解压器对照属于研究工作，支持矩阵区分实际观察和未验证平台。
+
+`archive-preflight inspect sample.zip --target windows --summary` 按名称状态和诊断代码输出 JSON 计数，标准输出不列出 ZIP 内的文件名。退出码保持不变，可用 `--report-json` 单独保存完整报告。

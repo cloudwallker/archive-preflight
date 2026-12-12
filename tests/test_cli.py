@@ -49,6 +49,18 @@ class CliTests(unittest.TestCase):
         self.assertRegex(plan['planId'], r'^[0-9a-f]{64}$')
         self.assertEqual(hashlib.sha256(self.source.read_bytes()).hexdigest(), before)
 
+    def test_private_summary_omits_entry_names_and_keeps_scan_status(self):
+        result = self.cli('inspect', self.source, '--target', 'windows', '--summary')
+        self.assertEqual(result.returncode, 1, result.stderr)
+        data = json.loads(result.stdout)
+        self.assertEqual(data['entries'], 3)
+        self.assertEqual(sum(data['nameStates'].values()), 3)
+        self.assertFalse(data['contentVerified'])
+        self.assertNotIn('Report.txt', result.stdout)
+        self.assertNotIn('e000002', result.stdout)
+        self.assertEqual(self.cli('inspect', self.source, '--target', 'windows',
+                                  '--json', '--summary').returncode, 2)
+
     def test_existing_outputs_and_input_equal_output_rejected(self):
         report = self.root/'report.json'
         report.write_text('existing', encoding='ascii')

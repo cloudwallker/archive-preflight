@@ -85,3 +85,5 @@ Windows x64 builds use PyInstaller 6.22.3 and the exact hashed development lock.
 Original code: MIT, copyright cloudwallker. The executable also includes third-party components under their respective licenses; see [third-party notices](THIRD_PARTY_NOTICES.md). [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md).
 
 Adoption interviews and cross-platform extractor comparisons are research work; actual local observations are separated from untested platforms in the support matrix.
+
+`archive-preflight inspect sample.zip --target windows --summary` prints JSON counts by name state and diagnostic code without listing entry names on stdout. The scan exit code is unchanged. Use `--report-json` separately for full local details.
