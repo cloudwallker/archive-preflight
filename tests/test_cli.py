@@ -30,6 +30,13 @@ class CliTests(unittest.TestCase):
         self.assertEqual(profiles['windows-win32-conservative-v1']['units'], 'utf16')
         self.assertEqual(profiles['linux-posix-bytes-v1']['pathLimit'], 4095)
 
+    def test_summary_omits_entry_names_but_preserves_findings(self):
+        result = self.cli('inspect', self.source, '--target', 'windows', '--locale', 'en', '--summary')
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertEqual(json.loads(result.stdout)['entries'], 3)
+        self.assertNotIn('Report.txt', result.stdout)
+        self.assertEqual(len(result.stdout.splitlines()), 1)
+
     def test_json_only_stdout_and_real_inspect_validate(self):
         before = hashlib.sha256(self.source.read_bytes()).hexdigest()
         mapping, output = self.root/'draft.json', self.root/'validated.json'
