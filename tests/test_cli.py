@@ -49,6 +49,17 @@ class CliTests(unittest.TestCase):
         self.assertRegex(plan['planId'], r'^[0-9a-f]{64}$')
         self.assertEqual(hashlib.sha256(self.source.read_bytes()).hexdigest(), before)
 
+    def test_issue_index_shows_entry_ids_without_names(self):
+        base = ('inspect', self.source, '--target', 'windows')
+        result = self.cli(*base, '--issues')
+        self.assertEqual(result.returncode, 1, result.stderr)
+        data = json.loads(result.stdout)
+        self.assertFalse(data['contentVerified'])
+        self.assertNotIn('report.txt', result.stdout.lower())
+        self.assertTrue(any('e000002' in row['entryIds'] for row in data['issues']))
+        self.assertTrue(all(set(row) == {'code', 'severity', 'entryIds'} for row in data['issues']))
+        self.assertEqual(self.cli(*base, '--summary', '--issues').returncode, 2)
+
     def test_private_summary_omits_entry_names_and_keeps_scan_status(self):
         result = self.cli('inspect', self.source, '--target', 'windows', '--summary')
         self.assertEqual(result.returncode, 1, result.stderr)

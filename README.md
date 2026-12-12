@@ -87,3 +87,5 @@ Original code: MIT, copyright cloudwallker. The executable also includes third-p
 Adoption interviews and cross-platform extractor comparisons are research work; actual local observations are separated from untested platforms in the support matrix.
 
 `archive-preflight inspect sample.zip --target windows --summary` prints JSON counts by name state and diagnostic code without listing entry names on stdout. The scan exit code is unchanged. Use `--report-json` separately for full local details.
+
+Add `--issues` to `inspect` for a JSON index of diagnostic codes, severity and affected entry IDs. This view omits archive names and evidence text. The scan status is unchanged.
