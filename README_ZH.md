@@ -85,3 +85,7 @@ Windows x64 使用 PyInstaller 6.22.3 及带 hash 的精确开发锁，独立 ex
 ## 不打印路径的名称预检
 
 运行 `archive-preflight inspect sample.zip --target windows --collisions`，即可查看冲突组的规则 ID、涉及条目 ID 和可信度，无需打印文件名。空列表仅表示未发现冲突组。退出码仍反映完整预检结果。可同时指定 `--report-json full.json` 在本地保存明细。标准输出模式只能指定一个。名称预检不验证文件内容。
+
+## 合并关联冲突
+
+运行 `archive-preflight inspect sample.zip --target windows --clusters`，将通过公共条目直接或间接相连的冲突组归并。按影响条目数量降序输出条目编号和规则频次，隐藏原始名称，保留原扫描状态。

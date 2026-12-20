@@ -38,6 +38,7 @@ def _parser():
     inspect.add_argument('--target-root')
     display = inspect.add_mutually_exclusive_group()
     display.add_argument('--json', action='store_true')
+    display.add_argument('--clusters', action='store_true', help='合并有公共条目的冲突组，按受影响条目数排序')
     display.add_argument('--collisions', action='store_true', help='仅输出冲突规则和相关条目 ID')
     display.add_argument('--issues', action='store_true', help='列出诊断级别、代码和关联条目 ID，隐藏名称')
     display.add_argument('--summary', action='store_true', help='输出不含文件名的 JSON 状态统计')
@@ -97,6 +98,32 @@ def _emit_diagnostics(diagnostics):
         print(_visible(diagnostic.code), file=sys.stderr)
 
 
+def _collision_clusters(groups):
+    """Connect groups through shared entries, including indirect overlaps."""
+    parent = {}
+
+    def root(entry):
+        parent.setdefault(entry, entry)
+        while entry != parent[entry]:
+            parent[entry] = parent[parent[entry]]
+            entry = parent[entry]
+        return entry
+
+    for group in groups:
+        if group.entry_ids:
+            first = root(group.entry_ids[0])
+            for entry in group.entry_ids[1:]:
+                parent[root(entry)] = first
+    clusters = {}
+    for entry in sorted(parent):
+        cluster = clusters.setdefault(root(entry), {'entryIds': [], 'rules': Counter()})
+        cluster['entryIds'].append(entry)
+    for group in groups:
+        if group.entry_ids:
+            clusters[root(group.entry_ids[0])]['rules'][group.rule_id] += 1
+    return sorted(clusters.values(), key=lambda row: (-len(row['entryIds']), row['entryIds'][0]))
+
+
 def _inspect(args):
     profile = load_profile(_ALIASES.get(args.target, args.target))
     _check_outputs((args.zip,), (args.report_json, args.plan,args.html))
@@ -112,7 +139,12 @@ def _inspect(args):
         _write_new(args.report_json, report_text)
     if args.plan is not None:
         _write_new(args.plan, draft_text)
-    if args.collisions:
+    if args.clusters:
+        print(json.dumps({
+            'state': report.state, 'complete': report.complete, 'contentVerified': False,
+            'clusters': _collision_clusters(report.collision_groups),
+        }, sort_keys=True))
+    elif args.collisions:
         print(json.dumps({
             'state': report.state, 'complete': report.complete, 'contentVerified': False,
             'groups': [{'ruleId': group.rule_id, 'entryIds': list(group.entry_ids),

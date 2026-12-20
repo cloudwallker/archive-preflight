@@ -93,3 +93,7 @@ Add `--issues` to `inspect` for a JSON index of diagnostic codes, severity and a
 ## Inspect names without printing paths
 
 Run `archive-preflight inspect sample.zip --target windows --collisions` to get the collision groups with rule IDs, affected entry IDs and certainty, without disclosing names. Other diagnostics may still affect the exit status even when the list is empty. Exit codes still reflect the full scan. Use `--report-json full.json` alongside it to keep the detailed report locally. Choose one stdout mode. This checks names only.
+
+## Triage connected collisions
+
+Run `archive-preflight inspect sample.zip --target windows --clusters` to merge collision groups connected by a shared entry, including indirect overlaps. The largest groups appear first. Each lists entry IDs and rule frequencies without disclosing names. The original scan status still applies.

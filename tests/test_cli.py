@@ -22,6 +22,21 @@ class CliTests(unittest.TestCase):
         return subprocess.run([sys.executable, '-X', 'utf8', '-m', 'archive_preflight', *map(str, args)],
                               capture_output=True, encoding='utf-8', timeout=30)
 
+    def test_collision_clusters_connect_indirect_overlaps_and_keep_rule_counts(self):
+        from types import SimpleNamespace
+        from archive_preflight.cli import _collision_clusters
+
+        groups = [SimpleNamespace(entry_ids=ids, rule_id=rule)
+                  for ids, rule in [('ab', 'case'), ('cd', 'case'), ('xy', 'case'), ('bc', 'path')]]
+        self.assertEqual(_collision_clusters(groups), [
+            {'entryIds': list('abcd'), 'rules': {'case': 2, 'path': 1}},
+            {'entryIds': list('xy'), 'rules': {'case': 1}}])
+        self.assertEqual(_collision_clusters([]), [])
+        result = self.cli('inspect', self.source, '--target', 'windows', '--clusters')
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertTrue(json.loads(result.stdout)['clusters'])
+        self.assertNotIn('report.txt', result.stdout.lower())
+
     def test_summary_counts_without_filenames(self):
         output = self.root/'full.json'
         args = ('inspect', self.source, '--target', 'windows')
